@@ -41,8 +41,13 @@ DEFAULT_HEX = "#B6ADCB"
 
 # Still stored in members.csv / Notion; omitted from the published page only.
 HIDDEN_NAMES = frozenset({
-    "Sophie McErlich",
     "Angelica Chandra",
+    "Maaria Tiensivu",
+    "Alex Wittmaier",
+    "Ciara Kruger",
+    "Dr Anna Terry",
+    "Lulu Godfrey",
+    "Sara Sanabria Valdueza",
 })
 
 
