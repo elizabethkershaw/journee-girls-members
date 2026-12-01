@@ -59,6 +59,7 @@ the next Notion sync will overwrite it.
 | `link1_name` / `link1_url` … `link6_name` / `link6_url` | same | Up to 6 link slots. **Only shown on the site when both name and a real URL are filled** — bare `https://`, `http://`, or `#` placeholders are stripped at sync time and ignored at build time. |
 | `image` | `image` | Notion stores this as an uploaded file attachment, not a filename. `sync_notion.py` extracts the original filename Notion embeds in the file reference (e.g. `elizabeth-kershaw.jpg`) and points the CSV at that file inside `images/`. **The Notion MCP cannot download the binary image itself** — if a brand-new member's photo isn't already in `images/` under that exact filename, add it manually before running `build.py`, or the site will show a broken image. |
 | `HD Type` | `hd_profile` + `hd_type` | Notion multi-select (e.g. `Generator`, `3/`, `5`). `sync_notion.py` parses into profile + type. Rendered as **`3/5 Generator`** (numbers first). Hidden when blank. |
+| `Hide from site` | `hide_from_site` | Notion checkbox. Ticked → `yes` in the CSV, and `build.py` leaves that member off the page (they stay in Notion and the CSV). This is the only way to hide someone. |
 
 ## Files
 
@@ -78,7 +79,7 @@ the next Notion sync will overwrite it.
 Header row, in this order:
 
 ```
-name, title, bio, image, color, join_date, hd_profile, hd_type,
+name, title, bio, image, color, join_date, hd_profile, hd_type, hide_from_site,
 link1_name, link1_url, ... link6_name, link6_url
 ```
 

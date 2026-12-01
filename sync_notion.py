@@ -24,6 +24,7 @@ Notion property -> CSV column mapping:
     link1_name/url .. link6_name/url -> link1..6
     image                 -> image (filename only; see below)
     HD Type               -> hd_profile + hd_type (multi-select; see parse_hd_type)
+    "Hide from site"      -> hide_from_site (checkbox; ticked = "yes", left off the page)
 
 Image handling: Notion stores the "image" property as an uploaded file
 attachment, not a plain filename. The Notion MCP cannot download these
@@ -50,7 +51,7 @@ IMAGES_DIR = HERE / "images"
 
 FIELDNAMES = [
     "name", "title", "bio", "image", "color", "join_date",
-    "hd_profile", "hd_type",
+    "hd_profile", "hd_type", "hide_from_site",
     "link1_name", "link1_url", "link2_name", "link2_url",
     "link3_name", "link3_url", "link4_name", "link4_url",
     "link5_name", "link5_url", "link6_name", "link6_url",
@@ -160,6 +161,13 @@ def clean_link_fields(out):
             out[f"link{i}_url"] = url
 
 
+def is_checked(value):
+    """Notion checkboxes export as "__YES__"/"__NO__" (or a bool)."""
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() in ("__yes__", "yes", "true", "1")
+
+
 def notion_row_to_csv_row(row):
     out = {k: "" for k in FIELDNAMES}
     out["name"] = strip_html(row.get("Name"))
@@ -176,6 +184,7 @@ def notion_row_to_csv_row(row):
     profile, hd_type = parse_hd_type(row.get("HD Type"))
     out["hd_profile"] = profile
     out["hd_type"] = hd_type
+    out["hide_from_site"] = "yes" if is_checked(row.get("Hide from site")) else ""
 
     clean_link_fields(out)
     return out
@@ -203,7 +212,10 @@ def sync(export_path):
         writer.writeheader()
         writer.writerows(csv_rows)
 
+    hidden = [r["name"] for r in csv_rows if r["hide_from_site"]]
     print(f"Synced {len(csv_rows)} member(s) from Notion into {CSV_PATH}")
+    if hidden:
+        print(f"Hidden from site ({len(hidden)}): {', '.join(hidden)}")
     if missing_images:
         print("WARNING: these members reference images not found in images/:")
         for name in missing_images:

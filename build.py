@@ -39,11 +39,6 @@ OUT_PATH = os.path.join(HERE, "index.html")
 MAX_LINKS = 6
 DEFAULT_HEX = "#B6ADCB"
 
-# Still stored in members.csv / Notion; omitted from the published page only.
-HIDDEN_NAMES = frozenset({
-    "Sophie McErlich",
-    "Angelica Chandra",
-})
 
 
 # --------------------------------------------------------------------------- #
@@ -274,7 +269,10 @@ def build():
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
         # Preserve CSV row order (set by sync_notion.py from the Notion view).
         all_rows = [r for r in csv.DictReader(f) if (r.get("name") or "").strip()]
-    rows = [r for r in all_rows if r["name"].strip() not in HIDDEN_NAMES]
+    # Members with "Hide from site" ticked in Notion stay in members.csv but are
+    # omitted from the published page.
+    rows = [r for r in all_rows
+            if (r.get("hide_from_site") or "").strip().lower() != "yes"]
     hidden = len(all_rows) - len(rows)
 
     cards = "\n".join(render_card(r) for r in rows) + "\n" + render_cta_card()
