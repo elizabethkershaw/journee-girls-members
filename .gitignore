@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 .notion_export.json
+.pending_images.json

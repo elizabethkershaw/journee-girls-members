@@ -47,6 +47,42 @@ If the user only wants a one-off tweak that isn't in Notion yet (e.g. a quick ty
 fix), it's fine to hand-edit `members.csv` directly and run `build.py` — just know
 the next Notion sync will overwrite it.
 
+## Daily automated sync (scheduled task)
+
+A scheduled task runs this every morning (about 5:47 AM Bangkok time) in a fresh
+cloud session that has the Notion connector. Elizabeth approved merging the PR
+automatically so changes go live without her. Steps:
+
+1. **Read Notion fresh** (never reuse an earlier export): query the database's
+   main view with `notion-query-data-sources`, `mode: "view"`,
+   `view_url: https://www.notion.so/39e0c7bdf7be8018b799dbfea6f487fa?v=39e0c7bd-f7be-800d-b963-000cb67d8519`,
+   `page_size: 100` (follow `next_cursor` if `has_more`). Write the `results`
+   array to `/tmp/notion_export.json` exactly as returned, in the same order.
+   Keys with empty-string values may be left out; nothing else may change.
+2. `python3 sync_notion.py /tmp/notion_export.json`
+3. **Photos.** If it prints `PHOTOS TO DOWNLOAD`, for each listed page call
+   `notion-fetch` with `include_file_urls: true`, copy the signed
+   `image` URL exactly (they expire after ~5 minutes, so do this right away),
+   write `{"<page_url>": "<signed url>", ...}` to `/tmp/image_urls.json`, and run
+   `python3 sync_notion.py --fetch-images /tmp/image_urls.json`. Exit code 2
+   means a download failed: retry once with fresh URLs; if it still fails,
+   continue but report it.
+4. `python3 build.py`
+5. `git status --porcelain`. If nothing changed, stop: there is nothing to publish.
+6. Otherwise commit, push the branch, open a PR to `main` that lists what
+   changed per member, then merge it (`gh api -X PUT repos/elizabethkershaw/journee-girls-members/pulls/<n>/merge -f merge_method=squash`).
+   Merging to `main` publishes the site via GitHub Pages.
+
+Rules: members with **Hide from site** ticked stay off the page (build.py does
+this). Never rewrite member text yourself; Notion is the source of truth. The
+sync prints `NOTE: bios over 180 characters` for visible members; mention those
+in the summary so Elizabeth can trim them in Notion.
+
+`image_sources.json` records which Notion photo attachment each file in
+`images/` came from, so a replaced photo in Notion is re-downloaded. Existing
+members keep the filename already in `members.csv`; brand-new members get a
+`first-last.ext` filename.
+
 ## Notion ↔ CSV mapping
 
 | Notion property | CSV column | Notes |
@@ -66,6 +102,7 @@ the next Notion sync will overwrite it.
 | File | Purpose |
 |------|---------|
 | `sync_notion.py` | Translates a Notion JSON export into `members.csv`. Run this first. |
+| `image_sources.json` | Maps each Notion page to its photo file and source attachment (maintained by `sync_notion.py`). |
 | `members.csv` | Generated intermediate file (was previously hand-edited; now produced by `sync_notion.py`). |
 | `build.py` | Offline build step. Reads `members.csv`, writes `index.html`. |
 | `index.html` | **Generated** static page. Do not hand-edit the cards. |
