@@ -60,8 +60,11 @@ body {
 .members-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 310px;
+  /* Rows are at least one card tall but can grow when a card is expanded. */
+  grid-auto-rows: minmax(var(--card-h), auto);
+  align-items: start;
   gap: 24px;
+  --card-h: 310px;
 }
 
 .member-card {
@@ -73,8 +76,7 @@ body {
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow: 0 10px 30px rgba(80, 60, 130, 0.08);
-  height: 100%;
-  min-height: 310px;
+  height: var(--card-h, 310px);
   overflow: hidden;
 }
 
@@ -85,6 +87,12 @@ body {
   height: 100%;
   overflow: hidden;
   border-radius: 23px 0 0 23px;
+}
+
+.member-photo-wrap > .member-photo {
+  /* Fill the column without letting the photo's own size push the card taller. */
+  position: absolute;
+  inset: 0;
 }
 
 .member-photo {
@@ -233,6 +241,77 @@ body {
 }
 
 /* --------------------------------------------------------------------- */
+/* Expand / collapse (cards.js adds .is-expandable when a bio is cut off) */
+/* --------------------------------------------------------------------- */
+
+.member-more {
+  display: none;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--title-color, var(--name-color));
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.member-more::after {
+  content: " \2193";
+  text-decoration: none;
+  display: inline-block;
+  margin-left: 3px;
+}
+
+.member-card.is-expanded .member-more::after {
+  content: " \2191";
+}
+
+.member-more:focus-visible {
+  outline: 2px solid var(--title-color, #8f7be8);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.member-card.is-expandable .member-more {
+  display: inline-block;
+}
+
+.member-card:not(.is-expanded) .member-more--hidden:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.member-card.is-expandable {
+  cursor: pointer;
+}
+
+.member-card.is-expanded {
+  height: auto;
+  min-height: var(--card-h, 310px);
+}
+
+.member-card.is-expanded .member-body,
+.member-card.is-expanded .member-content {
+  overflow: visible;
+}
+
+.member-card.is-expanded .member-bio {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+/* --------------------------------------------------------------------- */
 /* Permanent call-to-action card ("Are you one of us?") — always last     */
 /* --------------------------------------------------------------------- */
 
@@ -331,13 +410,9 @@ body {
 @media (max-width: 860px) {
   .members-grid {
     grid-template-columns: 1fr;
-    grid-auto-rows: 270px;
+    --card-h: 270px;
     max-width: 480px;
     margin: 0 auto;
-  }
-
-  .member-card {
-    min-height: 270px;
   }
 
   /* Pin the photo to its own column width (prevents a Safari/Chrome overflow
@@ -386,11 +461,7 @@ body {
 
 @media (max-width: 420px) {
   .members-grid {
-    grid-auto-rows: 250px;
-  }
-
-  .member-card {
-    min-height: 250px;
+    --card-h: 250px;
   }
 
   .member-body {
