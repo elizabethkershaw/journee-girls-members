@@ -9,9 +9,11 @@ the right. It is hosted directly on GitHub Pages at **members.journeegirlsclub.c
 ## How the workflow works (READ THIS BEFORE REBUILDING)
 
 This site uses **static site generation**. The published `index.html` is a fully
-interpolated, crawlable HTML file (important for SEO) — there is **no client-side
-JavaScript and no runtime data fetching of any kind**. Everything is baked in at
-build time by `build.py`.
+interpolated, crawlable HTML file (important for SEO) — there is **no runtime
+data fetching of any kind**. Everything is baked in at build time by `build.py`.
+The only client-side JavaScript is `cards.js`, a small progressive enhancement
+that adds "Read more" / click-to-expand to cards whose bio is cut off (the full
+bio is always in the HTML).
 
 The **source of truth for member content is now the Notion database** called
 **"The Journee Girls"** (`https://www.notion.so/39e0c7bdf7be8018b799dbfea6f487fa?v=39e0c7bd-f7be-800d-b963-000cb67d8519`).
@@ -107,6 +109,7 @@ members keep the filename already in `members.csv`; brand-new members get a
 | `build.py` | Offline build step. Reads `members.csv`, writes `index.html`. |
 | `index.html` | **Generated** static page. Do not hand-edit the cards. |
 | `styles.css` | All styling (fonts, card layout, colors). |
+| `cards.js` | Click/tap a card (or its "Read more" button) to expand a cut-off bio; click again to collapse. Hand-maintained, not generated. |
 | `images/` | Member photos referenced by filename. Must contain a file matching each CSV `image` value. |
 | `CNAME` | Custom domain for GitHub Pages: `members.journeegirlsclub.com`. |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is. |

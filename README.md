@@ -36,6 +36,7 @@ Open the URL shown in the terminal.
 | `index.html` | Generated site (do not hand-edit cards) |
 | `members.csv` | Generated from Notion |
 | `build.py` / `sync_notion.py` | Build pipeline |
+| `styles.css` / `cards.js` | Styling and the click-to-expand bios (hand-maintained) |
 | `CNAME` | Custom domain for Pages |
 | `.nojekyll` | Required for GitHub Pages |
 
